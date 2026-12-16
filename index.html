@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUMEN — AI Video Studio (Storyboard Mode)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<header class="topbar">
+  <div class="brand"><div class="logo">▶</div><div><strong>LUMEN</strong><span>AI VIDEO STUDIO</span></div></div>
+  <nav id="nav">
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="studio">Create Studio</button>
+    <button data-view="projects">My Projects</button>
+    <button data-view="characters">Characters</button>
+    <button data-view="history">History</button>
+    <button data-view="credits">Credits</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+  <div class="top-right"><span class="pill warn" id="modePill">Storyboard mode</span><span class="pill" id="creditPill">— credits</span>
+  <button class="btn ghost" id="authBtn">Sign in</button></div>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section class="view active" id="view-dashboard">
+  <div class="hero">
+    <h1>Turn one prompt into a<br><span class="grad">1–2 minute film plan.</span></h1>
+    <p>LUMEN analyzes your prompt, writes the script, splits it into connected scenes, locks a character bible for continuity, and prepares a ready-to-send prompt for every scene — in Realistic, Cartoon, or Anime style.</p>
+    <div class="banner"><strong>Storyboard mode is active.</strong> No video-model API key is connected yet, so clip generation is <em>Not configured</em> — nothing is faked. Connect fal.ai (Kling), Runway, or Google Veo later and the same storyboards generate real clips scene-by-scene. Storyboarding is free.</div>
+    <div class="hero-actions"><button class="btn primary big" data-goto="studio">✦ Create a storyboard</button>
+    <button class="btn ghost big" id="sampleBtn">Try a sample prompt</button></div>
+  </div>
+  <div class="grid stats" id="statGrid"></div>
+  <h2>Video providers</h2><div class="grid cards" id="providerGrid"></div>
+  <h2>Recent projects</h2><div class="grid cards" id="recentGrid"></div>
+</section>
+
+<!-- STUDIO -->
+<section class="view" id="view-studio">
+  <h1 class="page-title">Create Studio</h1>
+  <p class="sub">Describe the full video. The planner builds script → scenes → storyboard with continuity locked across scenes.</p>
+  <div class="studio">
+    <form class="panel" id="studioForm">
+      <label>Project title <input id="fTitle" placeholder="e.g. The Last Lighthouse Keeper"></label>
+      <label>Video prompt <span class="hint">Scene, characters, actions, camera, environment, dialogue in "quotes"</span>
+      <textarea id="fPrompt" rows="7" placeholder='A young Kathmandu street photographer chases golden light through old alleys. She says "One perfect frame, that is all I need." Rain begins, neon reflects on wet stone, she helps an elderly tea seller, and finally captures the shot as the clouds break.'></textarea></label>
+      <label>Reference image (optional, for image-to-video / character look)
+        <input type="file" id="fRef" accept="image/*"><img id="refPreview" class="ref-preview hidden" alt="Reference preview"></label>
+      <div class="row3">
+        <label>Duration <select id="fDuration"><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option></select></label>
+        <label>Visual style <select id="fStyle"><option value="realistic">Realistic / Photorealistic</option><option value="cartoon">Cartoon Animation</option><option value="anime">Anime / Manga</option></select></label>
+        <label id="cartoonWrap" class="hidden">Cartoon type <select id="fCartoon"><option>3D</option><option>2D</option></select></label>
+      </div>
+      <div class="row3">
+        <label>Target model <select id="fModel"></select></label>
+        <label>Resolution <select id="fRes"><option>720p</option><option>1080p</option><option>4K</option></select><span class="hint">4K only where the model supports it</span></label>
+        <label>Aspect ratio <select id="fAspect"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
+      </div>
+      <div class="row3">
+        <label>Frame rate <select id="fFps"><option>24</option><option>25</option><option>30</option></select></label>
+        <label>Camera movement <select id="fCamera"><option value="auto">Auto (per-scene director)</option><option>slow dolly-in</option><option>tracking shot</option><option>handheld</option><option>crane / aerial</option><option>static tripod</option><option>orbit shot</option></select></label>
+        <label>Lighting <select id="fLighting"><option>cinematic natural light</option><option>golden hour</option><option>moody low-key</option><option>bright daylight</option><option>neon night</option><option>soft studio light</option></select></label>
+      </div>
+      <div class="row3">
+        <label>Character consistency <span id="charVal">90%</span><input type="range" id="fCharCons" min="0" max="100" value="90"></label>
+        <label>Background consistency <span id="bgVal">85%</span><input type="range" id="fBgCons" min="0" max="100" value="85"></label>
+        <label>Motion intensity <span id="motionVal">5/10</span><input type="range" id="fMotion" min="1" max="10" value="5"></label>
+      </div>
+      <div class="row3">
+        <label>Seed (optional) <input id="fSeed" type="number" placeholder="Random"></label>
+        <label>Saved character <select id="fCharacter"><option value="">None — from prompt</option></select></label>
+        <label>Music mood <select id="fMusic"><option>cinematic underscore</option><option>uplifting piano</option><option>epic orchestral</option><option>lo-fi chill</option><option>anime opening energy</option><option>none</option></select></label>
+      </div>
+      <div class="row3">
+        <label>Voice <select id="fVoice"><option>Female narrator</option><option>Male narrator</option><option>Character dialogue</option><option>No voice</option></select></label>
+        <label>Accent / language <select id="fAccent"><option>English (neutral)</option><option>English (US)</option><option>English (UK)</option><option>Nepali</option><option>Hindi</option><option>Japanese</option></select></label>
+        <label class="check"><input type="checkbox" id="fDialogue" checked> Dialogue / voiceover lines</label>
+      </div>
+      <div class="estimate" id="estimateBox"></div>
+      <button type="submit" class="btn primary big full">✦ Generate Storyboard (free)</button>
+      <p class="hint center">Clip generation: <strong>Not configured</strong> — connect fal.ai / Runway / Veo in the backend to enable it. No credits are charged in storyboard mode.</p>
+    </form>
+
+    <div class="panel output" id="outputPanel">
+      <div class="empty" id="outputEmpty"><div class="empty-icon">🎬</div><h3>Your storyboard appears here</h3>
+      <p>Script, scene-by-scene shots, continuity notes, dialogue, and a ready-to-send model prompt for every scene.</p></div>
+      <div id="outputBody" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-projects"><h1 class="page-title">My Projects</h1><div class="grid cards" id="projectGrid"></div></section>
+
+<section class="view" id="view-characters"><h1 class="page-title">Character Library</h1>
+<p class="sub">Save a character once; reuse the exact same face, outfit and proportions in every project. The character bible is injected into every scene prompt.</p>
+<form class="panel narrow" id="charForm">
+<label>Name <input id="cName" required placeholder="e.g. Maya"></label>
+<label>Description <textarea id="cDesc" rows="3" required placeholder="28-year-old Nepali woman, long black hair in a braid, red jacket, brass camera around her neck, warm brown eyes"></textarea></label>
+<label>Reference image (optional) <input type="file" id="cImg" accept="image/*"></label>
+<button class="btn primary">Save character</button></form>
+<div class="grid cards" id="charGrid"></div></section>
+
+<section class="view" id="view-history"><h1 class="page-title">Generation History</h1><div id="historyList"></div></section>
+
+<section class="view" id="view-credits"><h1 class="page-title">Credits &amp; Usage</h1>
+<div class="grid stats" id="creditStats"></div>
+<div class="panel"><h3>How pricing works</h3><p>1 credit = $0.01 of provider cost. Storyboarding is free. When a provider is connected, a 60-second video costs roughly <strong>300–760 credits ($3.00–$7.60)</strong> on budget tiers (Veo Lite/Fast, Runway Turbo, Kling) and about <strong>2,400 credits ($24)</strong> on Veo Standard — before retries. Rates are approximate Dec-2026 figures; verify before budgeting. See ARCHITECTURE.md.</p>
+<button class="btn ghost" id="topupBtn">Add 1,000 demo credits</button></div>
+<h2>Ledger</h2><div id="ledgerList"></div></section>
+
+<section class="view" id="view-settings"><h1 class="page-title">Settings</h1>
+<form class="panel narrow" id="settingsForm">
+<label>Default style <select id="sStyle"><option value="realistic">Realistic</option><option value="cartoon">Cartoon</option><option value="anime">Anime</option></select></label>
+<label>Default duration <select id="sDuration"><option value="60">60s</option><option value="90">90s</option><option value="120">120s</option></select></label>
+<label>Backend API base URL <input id="sApi" placeholder="(same origin) e.g. https://api.example.com"><span class="hint">Leave empty when served by the LUMEN backend.</span></label>
+<button class="btn primary">Save settings</button>
+<hr><h3>Provider connection</h3><p class="sub">Keys live only in the backend <code>.env</code> (FAL_KEY / RUNWAY_API_KEY / GEMINI_API_KEY) — never in the browser. Status:</p>
+<div id="settingsProviders"></div>
+<hr><button type="button" class="btn danger" id="resetBtn">Reset all local data</button></form></section>
+</main>
+
+<div class="modal hidden" id="authModal"><div class="modal-card">
+<h2>Sign in</h2><p class="banner small">Demo profile — stored only in this browser. Connect Supabase Auth for production accounts (schema in <code>supabase/schema.sql</code>).</p>
+<form id="authForm"><label>Name <input id="aName" required></label><label>Email <input id="aEmail" type="email" required></label>
+<button class="btn primary full">Save demo profile</button></form>
+<button class="btn ghost full" id="authClose">Close</button></div></div>
+
+<div class="toast hidden" id="toast"></div>
+<footer>LUMEN MVP · Storyboard mode — real planning engine, honest provider status. No fake videos.</footer>
+<script src="js/planner.js"></script><script src="js/app.js"></script>
+</body></html>
